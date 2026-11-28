@@ -1,0 +1,723 @@
+
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <!-- ========== ENCABEZADO ========== -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Gestión Usuarios :</h4>
+
+      <button type="button" class="btn btn-success d-flex align-items-center gap-2" (click)="abrirCrear()">
+        <img src="iconospersonal/anadir.png"
+             alt="Nuevo"
+             style="width: 24px; height: 24px; object-fit: contain;">
+        <span>Nuevo Personal</span>
+      </button>
+    </div>
+
+    <!-- ========== FILTROS ========== -->
+    <div class="row g-2 mb-3 align-items-end">
+
+      <div class="col-md-3">
+        <label class="fw-bold small">Filtro:</label>
+        <input type="text"
+               class="form-control form-control-sm"
+               name="filtroPersonal"
+               autocomplete="off"
+               [(ngModel)]="filtro"
+               (keyup.enter)="buscar()"
+               placeholder="Nombre + Apellidos">
+      </div>
+
+      <div class="col-md-3">
+        <label class="fw-bold small">Tipo Personal:</label>
+        <select class="form-select form-select-sm"
+                [(ngModel)]="tipoPersonal"
+                (change)="cambiarTipoPersonal()">
+          <option value="">Todos</option>
+          <option value="A">Administrativos</option>
+          <option value="P">Público</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <div class="btn-group btn-group-sm">
+          <button type="button"
+                  class="btn"
+                  [class.btn-primary]="estadoFiltro === 1"
+                  [class.btn-outline-primary]="estadoFiltro !== 1"
+                  (click)="cambiarFiltroEstado(1)">
+            Activos
+          </button>
+
+          <button type="button"
+                  class="btn"
+                  [class.btn-primary]="estadoFiltro === 0"
+                  [class.btn-outline-primary]="estadoFiltro !== 0"
+                  (click)="cambiarFiltroEstado(0)">
+            Bajas
+          </button>
+
+          <button type="button"
+                  class="btn"
+                  [class.btn-primary]="estadoFiltro === null"
+                  [class.btn-outline-primary]="estadoFiltro !== null"
+                  (click)="cambiarFiltroEstado(null)">
+            Todos
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========== TABLA ========== -->
+    @if (cargando) {
+      <div class="text-center py-4">Cargando...</div>
+    } @else {
+
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 70px;">Foto</th>
+              <th>Apellidos y Nombres</th>
+              <th style="width: 80px;" class="text-center">Estado</th>
+              <th style="width: 50px;" class="text-center">Modificar</th>
+              <th style="width: 50px;" class="text-center">Eliminar</th>
+              <th style="width: 50px;" class="text-center">Habilitar</th>
+              <th style="width: 50px;" class="text-center">Imprimir</th>
+              <th style="width: 50px;" class="text-center">K</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (p of personasPaginadas; track p.codper) {
+              <tr>
+
+                <!-- FOTO -->
+                <td>
+                  <img [src]="getUrlFoto(p.foto)"
+                       class="rounded-circle"
+                       style="width: 40px; height: 40px; object-fit: cover; border: 1px solid #ddd;"
+                       onerror="this.src='images/User.png'"
+                       alt="Foto">
+                </td>
+
+                <!-- NOMBRE -->
+                <td>{{ p.ap }} {{ p.am }}, {{ p.nombre }}</td>
+
+                <!-- ESTADO -->
+                <td class="text-center">
+                  @if (p.estado === 1) {
+                    <img src="iconospersonal/pulgar-arriba.png"
+                         alt="Activo"
+                         title="Activo"
+                         style="width: 28px; height: 28px; object-fit: contain;">
+                  } @else {
+                    <img src="iconospersonal/pulgar-abajo.png"
+                         alt="Baja"
+                         title="Baja"
+                         style="width: 28px; height: 28px; object-fit: contain;">
+                  }
+                </td>
+
+                <!-- MODIFICAR -->
+                <td class="text-center">
+                  <button type="button"
+                          class="btn btn-link btn-sm p-0"
+                          (click)="abrirEditar(p)"
+                          title="Modificar">
+                    <img src="iconospersonal/modificar.png"
+                         alt="Modificar"
+                         style="width: 24px; height: 24px; object-fit: contain;">
+                  </button>
+                </td>
+
+                <!-- ELIMINAR -->
+                <td class="text-center">
+                  <button type="button"
+                          class="btn btn-link btn-sm p-0"
+                          (click)="abrirEliminar(p)"
+                          title="Eliminar">
+                    <img src="iconospersonal/eliminar.png"
+                         alt="Eliminar"
+                         style="width: 24px; height: 24px; object-fit: contain;">
+                  </button>
+                </td>
+
+                <!-- HABILITAR -->
+                <td class="text-center">
+                  <button type="button"
+                          class="btn btn-link btn-sm p-0"
+                          (click)="abrirHabilitar(p)"
+                          title="Habilitar">
+                    <img src="iconospersonal/actualizar.png"
+                         alt="Habilitar"
+                         style="width: 24px; height: 24px; object-fit: contain;">
+                  </button>
+                </td>
+
+                <!-- IMPRIMIR -->
+                <td class="text-center">
+                  <button type="button"
+                          class="btn btn-link btn-sm p-0"
+                       (click)="abrirVerImprimir(p)"
+                          title="Ver / Imprimir">
+                    <img src="iconospersonal/impresora.png"
+                         alt="Imprimir"
+                         style="width: 24px; height: 24px; object-fit: contain;">
+                  </button>
+                </td>
+
+                <!-- CANDADO -->
+                <td class="text-center">
+                  @if (p.tieneAcceso) {
+                    <button type="button"
+                            class="btn btn-link btn-sm p-0"
+                            (click)="abrirCambiarPassword(p)"
+                            title="Tiene acceso">
+                      <img src="iconospersonal/candado-cerrado.png"
+                           alt="Con acceso"
+                           style="width: 26px; height: 26px; object-fit: contain;">
+                    </button>
+                  } @else {
+                    <button type="button"
+                            class="btn btn-link btn-sm p-0"
+                            (click)="abrirAsignarAcceso(p)"
+                            title="Sin acceso - Click para asignar">
+                      <img src="iconospersonal/candado-abierto.png"
+                           alt="Sin acceso"
+                           style="width: 26px; height: 26px; object-fit: contain;">
+                    </button>
+                  }
+                </td>
+
+              </tr>
+            }
+
+            @if (personasPaginadas.length === 0) {
+              <tr>
+                <td colspan="8" class="text-center text-muted py-3">
+                  Sin resultados
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINACIÓN -->
+      @if (totalPaginas > 1) {
+        <nav class="d-flex justify-content-center mt-4">
+          <ul class="pagination pagination-sm mb-0">
+
+            <li class="page-item" [class.disabled]="paginaActual === 1">
+              <a class="page-link text-dark"
+                 style="cursor: pointer;"
+                 (click)="cambiarPagina(paginaActual - 1)"
+                 title="Anterior">
+                &laquo;
+              </a>
+            </li>
+
+            @for (n of paginasArray; track n) {
+              <li class="page-item" [class.active]="n === paginaActual">
+                <a class="page-link"
+                   [class.text-white]="n === paginaActual"
+                   [class.bg-primary]="n === paginaActual"
+                   [class.text-dark]="n !== paginaActual"
+                   style="cursor: pointer;"
+                   (click)="cambiarPagina(n)">
+                  {{ n }}
+                </a>
+              </li>
+            }
+
+            <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+              <a class="page-link text-dark"
+                 style="cursor: pointer;"
+                 (click)="cambiarPagina(paginaActual + 1)"
+                 title="Siguiente">
+                &raquo;
+              </a>
+            </li>
+
+          </ul>
+        </nav>
+
+        <div class="text-center text-muted small mt-2">
+          Mostrando {{ inicioMostrando }} - {{ finMostrando }} de {{ totalRegistros }} registros
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<!-- ================= MODAL CREAR ================= -->
+@if (mostrarModalCrear) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 600px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+
+        <div class="modal-header py-2" style="border-bottom: 1px solid #999;">
+          <h6 class="modal-title text-dark mb-0">Adicionar Nueva Persona..</h6>
+        </div>
+
+        <div class="modal-body px-4 py-3">
+          <div class="row g-3">
+
+            <!-- CÉDULA -->
+            <div class="col-md-4">
+              <label class="form-label text-dark mb-0">Cédula:</label>
+              <input type="text"
+                     class="form-control form-control-sm border-dark"
+                     [(ngModel)]="formPersona.ci"
+                     placeholder="Opcional">
+            </div>
+
+            <!-- NOMBRE -->
+            <div class="col-md-8">
+              <label class="form-label text-dark mb-0">Nombre: <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm border-dark" [(ngModel)]="formPersona.nombre">
+            </div>
+
+            <!-- APELLIDO PATERNO -->
+            <div class="col-md-6">
+              <label class="form-label text-dark mb-0">Ap. Paterno: <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm border-dark" [(ngModel)]="formPersona.ap">
+            </div>
+
+            <!-- APELLIDO MATERNO -->
+            <div class="col-md-6">
+              <label class="form-label text-dark mb-0">Ap. Materno: <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm border-dark" [(ngModel)]="formPersona.am">
+            </div>
+
+            <!-- GÉNERO -->
+            <div class="col-md-6">
+              <label class="form-label text-dark mb-0 d-block">Género:</label>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" value="M" [(ngModel)]="formPersona.genero" id="genMCrear">
+                <label class="form-check-label text-dark" for="genMCrear">Masculino</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" value="F" [(ngModel)]="formPersona.genero" id="genFCrear">
+                <label class="form-check-label text-dark" for="genFCrear">Femenino</label>
+              </div>
+            </div>
+
+            <!-- TIPO PERSONAL -->
+            <div class="col-md-6">
+              <label class="form-label text-dark mb-0">Tipo Personal:</label>
+              <select class="form-select form-select-sm border-dark" [(ngModel)]="formPersona.tipoper">
+                <option value="A">Administrativo</option>
+                <option value="P">Público</option>
+              </select>
+            </div>
+
+            <!-- FOTO -->
+            <div class="col-12">
+              <label class="form-label text-dark mb-0">Foto:</label>
+              <div class="input-group input-group-sm">
+                <input type="text"
+                       class="form-control border-dark"
+                       [value]="nombreFotoCrear || 'Ningún archivo seleccionado'"
+                       readonly>
+                <label class="btn btn-outline-dark mb-0">
+                  Browse
+                  <input type="file" accept="image/*" hidden (change)="onFotoCrearSeleccionada($event)">
+                </label>
+              </div>
+            </div>
+
+            <!-- VISTA PREVIA -->
+            @if (urlPreviewCrear) {
+              <div class="col-12 text-center">
+                <img [src]="urlPreviewCrear"
+                     style="max-width: 100px; max-height: 100px; border-radius: 8px; border: 1px solid #ddd;"
+                     alt="Preview">
+              </div>
+            }
+
+            <!-- TELÉFONOS -->
+            <div class="col-12">
+              <label class="form-label text-dark mb-0 fw-bold text-center d-block">Número Teléfono</label>
+              @for (t of formPersona.telefonos; track $index) {
+                <div class="input-group input-group-sm mb-1">
+                  <input type="text"
+                         class="form-control border-dark"
+                         [(ngModel)]="formPersona.telefonos[$index]">
+                  <button type="button" class="btn btn-primary" (click)="agregarTelefono(formPersona)">+</button>
+
+                  @if (formPersona.telefonos.length > 1) {
+                    <button type="button" class="btn btn-danger" (click)="quitarTelefono(formPersona, $index)">−</button>
+                  }
+                </div>
+              }
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="guardarPersona()">Guardar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="cancelarCreacion()">Cancelar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL EDITAR ================= -->
+@if (mostrarModalEditar && personaSeleccionada) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">Modificar Datos de la Persona..</h5>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3">
+
+            <!-- CÉDULA -->
+            <div class="col-md-4">
+              <label class="form-label">Cédula</label>
+              <input type="text" class="form-control" [(ngModel)]="formPersona.ci">
+            </div>
+
+            <!-- NOMBRE -->
+            <div class="col-md-8">
+              <label class="form-label">Nombre</label>
+              <input type="text" class="form-control" [(ngModel)]="formPersona.nombre">
+            </div>
+
+            <!-- APELLIDO PATERNO -->
+            <div class="col-md-6">
+              <label class="form-label">Ap. Paterno</label>
+              <input type="text" class="form-control" [(ngModel)]="formPersona.ap">
+            </div>
+
+            <!-- APELLIDO MATERNO -->
+            <div class="col-md-6">
+              <label class="form-label">Ap. Materno</label>
+              <input type="text" class="form-control" [(ngModel)]="formPersona.am">
+            </div>
+
+            <!-- GÉNERO -->
+            <div class="col-md-6">
+              <label class="form-label d-block">Género:</label>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" value="M" [(ngModel)]="formPersona.genero" id="genMEdit">
+                <label class="form-check-label" for="genMEdit">Masculino</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" value="F" [(ngModel)]="formPersona.genero" id="genFEdit">
+                <label class="form-check-label" for="genFEdit">Femenino</label>
+              </div>
+            </div>
+
+            <!-- TIPO PERSONAL -->
+            <div class="col-md-6">
+              <label class="form-label">Tipo Personal:</label>
+              <select class="form-select" [(ngModel)]="formPersona.tipoper">
+                <option value="A">Administrativo</option>
+                <option value="P">Público</option>
+              </select>
+            </div>
+
+            <!-- FOTO -->
+            <div class="col-12">
+              <label class="form-label">Foto:</label>
+              <div class="input-group">
+                <input type="text"
+                       class="form-control"
+                       [value]="nombreFotoEditar || formPersona.foto || 'Sin foto'"
+                       readonly>
+                <label class="btn btn-outline-secondary mb-0">
+                  <i class="bi bi-folder2-open"></i> Browse
+                  <input type="file" accept="image/*" hidden (change)="onFotoEditarSeleccionada($event)">
+                </label>
+              </div>
+            </div>
+
+            <!-- VISTA PREVIA NUEVA FOTO -->
+            @if (urlPreviewEditar) {
+              <div class="col-12 text-center">
+                <small class="text-muted d-block mb-1">Nueva foto:</small>
+                <img [src]="urlPreviewEditar"
+                     style="max-width: 120px; max-height: 120px; border-radius: 8px; border: 1px solid #ddd;"
+                     alt="Preview">
+              </div>
+            }
+
+            <!-- FOTO ACTUAL -->
+            @if (!urlPreviewEditar && formPersona.foto) {
+              <div class="col-12 text-center">
+                <small class="text-muted d-block mb-1">Foto actual:</small>
+                <img [src]="getUrlFoto(formPersona.foto)"
+                     style="max-width: 120px; max-height: 120px; border-radius: 8px; border: 1px solid #ddd;"
+                     onerror="this.src='images/User.png'"
+                     alt="Foto actual">
+              </div>
+            }
+
+            <!-- TELÉFONOS -->
+            <div class="col-12">
+              <label class="form-label fw-bold text-center d-block">Número Teléfono</label>
+              @for (t of formPersona.telefonos; track $index) {
+                <div class="input-group mb-2">
+                  <input type="text"
+                         class="form-control"
+                         placeholder="Ej: 77777777"
+                         [(ngModel)]="formPersona.telefonos[$index]">
+
+                  <button type="button"
+                          class="btn btn-primary"
+                          (click)="agregarTelefono(formPersona)"
+                          title="Agregar teléfono">
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
+
+                  @if (formPersona.telefonos.length > 1) {
+                    <button type="button"
+                            class="btn btn-danger"
+                            (click)="quitarTelefono(formPersona, $index)"
+                            title="Quitar teléfono">
+                      <i class="bi bi-dash-lg"></i>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" (click)="guardarEdicion()">Modificar</button>
+          <button type="button" class="btn btn-secondary" (click)="cancelarEdicion()">Cancelar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL ELIMINAR ================= -->
+@if (mostrarModalEliminar && personaSeleccionada) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5);">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>Seguro de Eliminar Datos de la Persona ?</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-primary" (click)="confirmarEliminar()">Aceptar</button>
+          <button type="button" class="btn btn-secondary" (click)="mostrarModalEliminar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL HABILITAR ================= -->
+@if (mostrarModalHabilitar && personaSeleccionada) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5);">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>Seguro de Habilitar a la Persona ?</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-primary" (click)="confirmarHabilitar()">Aceptar</button>
+          <button type="button" class="btn btn-secondary" (click)="mostrarModalHabilitar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL ASIGNAR ACCESO ================= -->
+@if (mostrarModalAcceso && personaSeleccionada) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+
+        <div class="modal-header py-2" style="border-bottom: 1px solid #999;">
+          <h6 class="modal-title text-dark mb-0">Modificar Datos de Acceso..</h6>
+        </div>
+
+        <div class="modal-body px-4 py-4">
+
+          <div class="mb-3 ms-2">
+            <span class="text-dark">{{ personaSeleccionada.ap }} {{ personaSeleccionada.am }}, {{ personaSeleccionada.nombre }}</span>
+          </div>
+
+          <!-- USERNAME -->
+          <div class="row mb-3 align-items-center">
+            <label class="col-sm-4 col-form-label text-end text-dark">Nombre del Usuario:</label>
+            <div class="col-sm-8">
+              <input type="text"
+                     name="usuarioAsignacionNuevo"
+                     autocomplete="off"
+                     autocorrect="off"
+                     spellcheck="false"
+                     class="form-control form-control-sm border-dark"
+                     [(ngModel)]="formAcceso.username">
+            </div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="row mb-3 align-items-center">
+            <label class="col-sm-4 col-form-label text-end text-dark">Password:</label>
+            <div class="col-sm-8">
+              <input type="password"
+                     name="claveAsignacionNueva"
+                     autocomplete="new-password"
+                     class="form-control form-control-sm border-dark"
+                     [(ngModel)]="formAcceso.password">
+            </div>
+          </div>
+
+          <!-- REPETIR PASSWORD -->
+          <div class="row mb-4 align-items-center">
+            <label class="col-sm-4 col-form-label text-end text-dark">Repetir Password:</label>
+            <div class="col-sm-8">
+              <input type="password"
+                     name="claveAsignacionRepetida"
+                     autocomplete="new-password"
+                     class="form-control form-control-sm border-dark"
+                     [(ngModel)]="formAcceso.repetirPassword">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer justify-content-center border-0 pt-0">
+          <button type="button" class="btn btn-primary px-4" (click)="guardarAcceso()">Guardar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalAcceso = false">Cancelar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL CAMBIAR PASSWORD ================= -->
+@if (mostrarModalPassword && personaSeleccionada) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+
+        <div class="modal-header py-2" style="border-bottom: 1px solid #999;">
+          <h6 class="modal-title text-dark mb-0">Modificar Datos de Acceso..</h6>
+        </div>
+
+        <div class="modal-body px-4 py-4">
+
+          <div class="mb-3 ms-2">
+            <span class="text-muted fw-bold">[DATOS DE LA PERSONA..]</span><br>
+            <span class="text-dark">{{ personaSeleccionada.ap }} {{ personaSeleccionada.am }}, {{ personaSeleccionada.nombre }}</span>
+          </div>
+
+          <!-- USERNAME SOLO LECTURA -->
+          <div class="row mb-3 align-items-center">
+            <label class="col-sm-4 col-form-label text-end text-dark">Nombre del Usuario:</label>
+            <div class="col-sm-8">
+              <input type="text"
+                     name="usuarioCambioClaveSoloLectura"
+                     autocomplete="off"
+                     autocorrect="off"
+                     spellcheck="false"
+                     class="form-control form-control-sm border-dark bg-secondary bg-opacity-25"
+                     [value]="personaSeleccionada.username || ''"
+                     disabled
+                     readonly>
+            </div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="row mb-3 align-items-center">
+            <label class="col-sm-4 col-form-label text-dark text-end">Password:</label>
+            <div class="col-sm-8">
+              <input type="password"
+                     name="claveCambioNueva"
+                     autocomplete="new-password"
+                     class="form-control form-control-sm border-dark"
+                     [(ngModel)]="formPassword.password">
+            </div>
+          </div>
+
+          <!-- REPETIR PASSWORD -->
+          <div class="row mb-4 align-items-center">
+            <label class="col-sm-4 col-form-label text-dark text-end">Repetir Password:</label>
+            <div class="col-sm-8">
+              <input type="password"
+                     name="claveCambioRepetida"
+                     autocomplete="new-password"
+                     class="form-control form-control-sm border-dark"
+                     [(ngModel)]="formPassword.repetirPassword">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer justify-content-center border-0 pt-0">
+          <button type="button" class="btn btn-primary px-4" (click)="guardarPassword()">Modificar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalPassword = false">Cancelar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= TOAST ================= -->
+@if (mostrarToast) {
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3000;">
+    <div class="toast show align-items-center border-0"
+         [class.text-bg-success]="tipoToast === 'success'"
+         [class.text-bg-warning]="tipoToast === 'warning'"
+         [class.text-bg-info]="tipoToast === 'info'"
+         role="alert">
+
+      <div class="d-flex">
+        <div class="toast-body d-flex align-items-center gap-2">
+          @if (tipoToast === 'success') {
+            <i class="bi bi-check-circle-fill fs-5"></i>
+          } @else if (tipoToast === 'warning') {
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          } @else {
+            <i class="bi bi-info-circle-fill fs-5"></i>
+          }
+          {{ mensajeToast }}
+        </div>
+
+        <button type="button"
+                class="btn-close btn-close-white me-2 m-auto"
+                (click)="mostrarToast = false">
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL CONFIRMACIÓN ================= -->
+@if (mostrarConfirmacion) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+        <div class="modal-body text-center py-4">
+          <h5 class="text-dark">{{ mensajeConfirmacion }}</h5>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarAccion()">Aceptar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="cancelarConfirmacion()">Cancelar</button>
+        </div>
+     </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,127 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+
+      <!-- FORMULARIO DE BÚSQUEDA -->
+      <div class="card shadow-sm mb-4 border-dark">
+        <div class="card-header bg-light border-dark">
+          <h5 class="mb-0">Buscar Ejemplares por :</h5>
+        </div>
+        <div class="card-body">
+
+          <!-- FILA 1: TÍTULO Y AUTOR -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="small fw-bold">Título:</label>
+              <input type="text" class="form-control form-control-sm"
+                     [(ngModel)]="filtroTitulo"
+                     (ngModelChange)="onInputChange()">
+            </div>
+            <div class="col-md-6">
+              <label class="small fw-bold">Autor:</label>
+              <input type="text" class="form-control form-control-sm"
+                     [(ngModel)]="filtroAutor"
+                     (ngModelChange)="onInputChange()">
+            </div>
+          </div>
+
+          <!-- FILA 2: COMBOS -->
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="small fw-bold">Areas:</label>
+              <select class="form-select form-select-sm" [(ngModel)]="filtroArea">
+                <option [ngValue]="null">Seleccionar una Área ..</option>
+                @for (a of areas; track $index) {
+                  <option [ngValue]="a.coda">{{ a.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="small fw-bold">Editoriales:</label>
+              <select class="form-select form-select-sm" [(ngModel)]="filtroEditorial">
+                <option [ngValue]="null">Seleccionar una Editorial ..</option>
+                @for (e of editoriales; track $index){
+                  <option [ngValue]="e.code">{{ e.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="small fw-bold">Tipos:</label>
+              <select class="form-select form-select-sm" [(ngModel)]="filtroTipo">
+                <option [ngValue]="null">Seleccionar un Tipo ..</option>
+                @for (t of tipos; track $index) {
+                  <option [ngValue]="t.codtipo">{{ t.nombre }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- BOTONES -->
+          <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-secondary btn-sm" (click)="limpiar()">Limpiar</button>
+            <button class="btn btn-primary btn-sm" (click)="buscar()">Buscar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADOS -->
+      <div class="card shadow-sm border-dark">
+        <div class="card-header bg-light border-dark">
+          <h6 class="mb-0">Resultados de Busqueda:</h6>
+          <small class="text-muted">[Cantidades encontradas: {{ totalEncontrados }}]</small>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-bordered table-sm mb-0 text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th width="5%">#</th>
+                <th>EJEMPLARES ENCONTRADOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 👇 track $index evita el error NG0955 -->
+              @for (r of resultadosPaginados; track $index; let i = $index) {
+                <tr>
+                  <td class="fw-bold">{{ (paginaActual - 1) * itemsPorPagina + i + 1 }}</td>
+                  <td class="text-start p-3">
+                    <a [routerLink]="['/ver-ejemplar', r.codinv]" class="fw-bold text-decoration-none">
+                      {{ r.titulo }}
+                    </a>
+                    <br>
+                    <small class="text-muted">
+                      [{{ r.autores || 'Sin autor' }}, {{ r.editorial || 'Sin editorial' }}, {{ r.fechaPub || 'S/F' }}, {{ r.area }}, {{ r.tipo }}]
+                    </small>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="2" class="text-muted py-4">No se encontraron ejemplares digitales con esos filtros.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PAGINACIÓN -->
+        @if (totalPaginas > 1) {
+          <div class="card-footer d-flex justify-content-center">
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="paginaActual === 1">
+                <button class="page-link" (click)="cambiarPagina(paginaActual - 1)">«</button>
+              </li>
+              @for (n of paginasArray; track n) {
+                <li class="page-item" [class.active]="n === paginaActual">
+                  <button class="page-link" (click)="cambiarPagina(n)">{{ n }}</button>
+                </li>
+              }
+              <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+                <button class="page-link" (click)="cambiarPagina(paginaActual + 1)">»</button>
+              </li>
+            </ul>
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,209 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Gestión Roles:</h4>
+      <button type="button" class="btn btn-success d-flex align-items-center gap-2" (click)="abrirCrear()">
+        <i class="bi bi-plus-lg"></i> <span>Nuevo Rol</span>
+      </button>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="row g-2 mb-3 align-items-end">
+      <div class="col-md-4">
+        <label class="small fw-bold">Filtro:</label>
+        <input type="text" class="form-control form-control-sm" [(ngModel)]="filtro" (keyup.enter)="buscar()" placeholder="Nombre del Rol">
+      </div>
+      <div class="col-md-8">
+        <div class="d-flex gap-3 small mb-1">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoRol" [checked]="estadoFiltro === 1" (change)="cambiarFiltroEstado(1)">
+            <label class="form-check-label">Activos</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoRol" [checked]="estadoFiltro === 0" (change)="cambiarFiltroEstado(0)">
+            <label class="form-check-label">Bajas</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoRol" [checked]="estadoFiltro === null" (change)="cambiarFiltroEstado(null)">
+            <label class="form-check-label">Todos</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="table-responsive mb-4">
+      <table class="table table-hover table-sm align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th>Nombre del Rol</th>
+            <th>Estado</th>
+            <th>Modificar</th>
+            <th>Borrar</th>
+            <th>Habilitar</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rolesPaginados; track r.codr) {
+            <tr>
+              <td>{{ r.nombre }}</td>
+              <td>
+                @if (r.estado === 1) { <img src="iconospersonal/pulgar-arriba.png" style="width: 20px;"> }
+                @else { <img src="iconospersonal/pulgar-abajo.png" style="width: 20px;"> }
+              </td>
+              <td>
+                <button type="button" class="btn btn-link p-0" (click)="abrirEditar(r)"><img src="iconospersonal/modificar.png" style="width: 20px;"></button>
+              </td>
+              <td>
+  <button type="button" class="btn btn-link p-0" (click)="abrirEliminar(r)">
+    <img src="iconospersonal/eliminar.png" style="width: 20px;">
+  </button>
+</td>
+              <!-- Columna H en tu tabla de roles -->
+<td>
+  <!-- Quitamos el @if, ahora siempre se verá el botón -->
+  <button type="button" class="btn btn-link p-0" (click)="abrirHabilitar(r)">
+    <img src="iconospersonal/actualizar.png" style="width: 20px;">
+  </button>
+</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    @if (totalPaginas > 1) {
+      <nav class="d-flex justify-content-center mt-4">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="paginaActual === 1">
+            <button class="page-link" (click)="cambiarPagina(paginaActual - 1); $event.preventDefault()">«</button>
+          </li>
+          @for (n of paginasArray; track n) {
+            <li class="page-item" [class.active]="n === paginaActual">
+              <button class="page-link" (click)="cambiarPagina(n); $event.preventDefault()">{{ n }}</button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+            <button class="page-link" (click)="cambiarPagina(paginaActual + 1); $event.preventDefault()">»</button>
+          </li>
+        </ul>
+      </nav>
+    }
+  </div>
+</div>
+
+<!-- MODAL CREAR (B-15.1) -->
+@if (mostrarModalCrear) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 10px; border: 1px solid #999;">
+        <div class="modal-header py-2 border-bottom border-dark">
+          <h6 class="modal-title text-dark">Adicionar Nuevo Rol ..</h6>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="row mb-2 align-items-center">
+            <label class="col-sm-4 col-form-label text-dark">Nombre del Rol:</label>
+            <div class="col-sm-8">
+              <input type="text" class="form-control form-control-sm border-dark" [(ngModel)]="formRol.nombre">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="guardarCrear()">Guardar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalCrear = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL EDITAR (B-15.2) -->
+@if (mostrarModalEditar) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 10px; border: 1px solid #999;">
+        <div class="modal-header py-2 border-bottom border-dark">
+          <h6 class="modal-title text-dark">Modificar Dato del Rol ..</h6>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="row mb-2 align-items-center">
+            <label class="col-sm-4 col-form-label text-dark">Nombre del Rol:</label>
+            <div class="col-sm-8">
+              <input type="text" class="form-control form-control-sm border-dark" [(ngModel)]="formRol.nombre">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="guardarEditar()">Modificar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalEditar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL ELIMINAR (B-15.3) -->
+@if (mostrarModalEliminar) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+        <div class="modal-body text-center py-4">
+          <h5 class="text-dark">Seguro de Eliminar datos del ROL?</h5>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarEliminar()">Aceptar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalEliminar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL HABILITAR (B-15.4) -->
+@if (mostrarModalHabilitar) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+        <div class="modal-body text-center py-4">
+          <h5 class="text-dark">Seguro de HABILITAR datos del ROL?</h5>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarHabilitar()">Aceptar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalHabilitar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL CONFIRMACIÓN (B-5) (Usado para Crear y Editar) -->
+@if (mostrarConfirmacion) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 4000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+        <div class="modal-body text-center py-4">
+          <h5 class="text-dark">{{ mensajeConfirmacion }}</h5>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarAccion()">Aceptar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="cancelarConfirmacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- TOAST -->
+@if (mostrarToast) {
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 5000;">
+    <div class="toast show align-items-center text-white border-0"
+         [ngClass]="{'bg-success': tipoToast === 'success', 'bg-warning': tipoToast === 'warning', 'bg-info': tipoToast === 'info'}" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">{{ mensajeToast }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="mostrarToast = false"></button>
+      </div>
+    </div>
+  </div>
+}

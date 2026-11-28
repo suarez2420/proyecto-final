@@ -1,0 +1,235 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <!-- ================= MAESTRO (TEXTOS) ================= -->
+    <h4 class="mb-3">Gestión Ejemplares:</h4>
+
+    <!-- Filtros Maestro -->
+    <div class="row g-2 mb-3 align-items-end">
+      <div class="col-md-3">
+        <label class="fw-bold small">Filtro:</label>
+        <input type="text" class="form-control form-control-sm" [(ngModel)]="filtro" (keyup.enter)="cargarTextos()">
+      </div>
+      <div class="col-md-3">
+        <label class="fw-bold small">Editorial:</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroEditorial" (change)="cargarTextos()">
+          <option [ngValue]="null">Todas</option>
+          @for (e of editoriales; track e.code) { <option [ngValue]="e.code">{{ e.nombre }}</option> }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="fw-bold small">Áreas:</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroArea" (change)="cargarTextos()">
+          <option [ngValue]="null">Todas</option>
+          @for (a of areas; track a.coda) { <option [ngValue]="a.coda">{{ a.nombre }}</option> }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <div class="d-flex gap-3 small mb-1">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="filtroEstadoTxt" [checked]="estadoTexto === 1" (change)="estadoTexto=1; cargarTextos()">
+            <label class="form-check-label">Activos</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="filtroEstadoTxt" [checked]="estadoTexto === 0" (change)="estadoTexto=0; cargarTextos()">
+            <label class="form-check-label">Bajas</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="filtroEstadoTxt" [checked]="estadoTexto === null" (change)="estadoTexto=null; cargarTextos()">
+            <label class="form-check-label">Todos</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla Maestro -->
+    <div class="table-responsive mb-3">
+      <table class="table table-hover table-sm align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th class="text-start">Título</th>
+            <th>Área</th>
+            <th>Editorial</th>
+            <th>Tipos</th>
+            <th style="width: 80px;">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of textos; track t.codt) {
+            <tr [class.table-active]="textoSeleccionado?.codt === t.codt" style="cursor: pointer;" (click)="seleccionarTexto(t)">
+              <td>
+                <input class="form-check-input" type="radio" name="textoRadio" [checked]="textoSeleccionado?.codt === t.codt">
+              </td>
+              <td class="text-start">{{ t.titulo }}</td>
+              <td>{{ t.nombreArea }}</td>
+              <td>{{ t.nombreEditorial }}</td>
+              <td>{{ t.nombreTipo || '-' }}</td>
+              <td>
+                @if (t.estado === 1) { <img src="iconospersonal/pulgar-arriba.png" style="width: 20px;"> }
+                @else { <img src="iconospersonal/pulgar-abajo.png" style="width: 20px;"> }
+              </td>
+            </tr>
+          }
+          @if (textos.length === 0) {
+            <tr><td colspan="6" class="text-center text-muted py-3">No hay textos</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= DETALLE (EJEMPLARES) ================= -->
+    @if (textoSeleccionado) {
+      <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h5 class="mb-0 fw-bold">DETALLE DE EJEMPLARES</h5>
+        <button class="btn btn-success d-flex align-items-center gap-2" (click)="abrirCrear()">
+          <img src="iconospersonal/anadir.png" style="width: 20px;" alt="Nuevo">
+          <span>Nuevo Ejemplar</span>
+        </button>
+      </div>
+
+      <!-- Filtros Detalle -->
+      <div class="mb-3 d-flex gap-3 small">
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="filtroEstadoEj" [checked]="estadoEjemplar === 1" (change)="estadoEjemplar=1; cargarEjemplares()">
+          <label class="form-check-label">Activos</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="filtroEstadoEj" [checked]="estadoEjemplar === 0" (change)="estadoEjemplar=0; cargarEjemplares()">
+          <label class="form-check-label">Bajas</label>
+        </div>
+      </div>
+
+      <!-- Tabla Detalle -->
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle text-center">
+          <thead class="table-light">
+            <tr>
+              <th>CodInv.</th>
+              <th>Disponible</th>
+              <th>Estado</th>
+              <th style="width: 50px;">M</th>
+              <th style="width: 50px;">B</th>
+              <th style="width: 50px;">H</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of ejemplares; track e.codinv) {
+              <tr>
+                <td>{{ e.codinv }}</td>
+                <td>{{ e.disponible === 1 ? 'Libre' : 'Ocupado' }}</td>
+                <td>
+                  @if (e.estado === 1) { <img src="iconospersonal/pulgar-arriba.png" style="width: 20px;"> }
+                  @else { <img src="iconospersonal/pulgar-abajo.png" style="width: 20px;"> }
+                </td>
+                <td><button class="btn btn-link btn-sm p-0" (click)="abrirEditar(e)" title="Modificar"><img src="iconospersonal/modificar.png" style="width: 18px;"></button></td>
+                <td><button class="btn btn-link btn-sm p-0" (click)="abrirEliminar(e)" title="Eliminar"><img src="iconospersonal/eliminar.png" style="width: 18px;"></button></td>
+                <td><button class="btn btn-link btn-sm p-0" (click)="abrirHabilitar(e)" title="Habilitar"><img src="iconospersonal/actualizar.png" style="width: 18px;"></button></td>
+              </tr>
+            }
+            @if (ejemplares.length === 0) {
+              <tr><td colspan="6" class="text-muted py-3">No hay ejemplares registrados</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación Detalle -->
+      <nav>
+        <ul class="pagination pagination-sm justify-content-center mt-3">
+          <li class="page-item disabled"><a class="page-link" style="cursor: pointer;">«</a></li>
+          <li class="page-item active"><a class="page-link" style="cursor: pointer;">1</a></li>
+          <li class="page-item disabled"><a class="page-link" style="cursor: pointer;">»</a></li>
+        </ul>
+      </nav>
+    }
+  </div>
+</div>
+
+<!-- ================= MODAL CREAR (B-11.1) ================= -->
+@if (mostrarModalCrear) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Adicionar Nuevo Ejemplar ..</h5>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="row align-items-center">
+            <label class="col-sm-5 col-form-label">Nro. Inventario:</label>
+            <div class="col-sm-7">
+              <input type="number" class="form-control" [(ngModel)]="formCodinv">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary px-4" (click)="guardarEjemplar()">Guardar</button>
+          <button class="btn btn-secondary px-4 ms-2" (click)="mostrarModalCrear = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL EDITAR (B-11.2) ================= -->
+@if (mostrarModalEditar && ejemplarSeleccionado) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Modificar Datos del Ejemplar ..</h5>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="row align-items-center mb-3">
+            <label class="col-sm-5 col-form-label">Dato Anterior:</label>
+            <div class="col-sm-7">
+              <input type="text" class="form-control bg-light" [value]="ejemplarSeleccionado.codinv" disabled>
+            </div>
+          </div>
+          <div class="row align-items-center">
+            <label class="col-sm-5 col-form-label">Nro. Inventario Nuevo:</label>
+            <div class="col-sm-7">
+              <input type="number" class="form-control" [(ngModel)]="formCodinv">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary px-4" (click)="guardarEdicion()">Modificar</button>
+          <button class="btn btn-secondary px-4 ms-2" (click)="mostrarModalEditar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= MODAL CONFIRMACIÓN GENÉRICO (B-5) ================= -->
+@if (mostrarConfirmacion) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>{{ mensajeConfirmacion }}</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-primary px-4" (click)="confirmarAccion()">Aceptar</button>
+          <button class="btn btn-secondary px-4 ms-2" (click)="cancelarConfirmacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- TOAST -->
+@if (mostrarToast) {
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 4000;">
+    <div class="toast show align-items-center border-0"
+         [class.text-bg-success]="tipoToast === 'success'"
+         [class.text-bg-warning]="tipoToast === 'warning'"
+         [class.text-bg-info]="tipoToast === 'info'">
+      <div class="d-flex">
+        <div class="toast-body">{{ mensajeToast }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="mostrarToast = false"></button>
+      </div>
+    </div>
+  </div>
+}

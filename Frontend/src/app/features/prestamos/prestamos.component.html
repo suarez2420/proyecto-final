@@ -1,0 +1,323 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Gestión Préstamos:</h4>
+      <button type="button" class="btn btn-success d-flex align-items-center gap-2" (click)="abrirCrear()">
+        <img src="iconospersonal/anadir.png" alt="Nuevo" style="width: 24px;">
+        <span>Nuevo Préstamo</span>
+      </button>
+    </div>
+
+  <div class="row g-2 mb-3 align-items-end">
+  <div class="col-md-2">
+    <label class="small fw-bold">Fecha Inicio:</label>
+    <input type="date" class="form-control form-control-sm" [(ngModel)]="filtroFechaInicio" (change)="cargarPrestamos()">
+  </div>
+  <div class="col-md-2">
+    <label class="small fw-bold">Fecha Fin:</label>
+    <input type="date" class="form-control form-control-sm" [(ngModel)]="filtroFechaFin" (change)="cargarPrestamos()">
+  </div>
+  <div class="col-md-3">
+    <label class="small fw-bold">Estudiante:</label>
+    <input type="text" class="form-control form-control-sm" placeholder="Nombre o Apellido" [(ngModel)]="filtroEstudiante" (keyup.enter)="cargarPrestamos()">
+  </div>
+  <div class="col-md-5">
+    <div class="d-flex gap-3 small mb-1">
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estadoPrestamo" id="activos"
+               [value]="1" [(ngModel)]="estadoFiltro" (ngModelChange)="cargarPrestamos()">
+        <label class="form-check-label" for="activos">Activos</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estadoPrestamo" id="bajas"
+               [value]="0" [(ngModel)]="estadoFiltro" (ngModelChange)="cargarPrestamos()">
+        <label class="form-check-label" for="bajas">Bajas</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estadoPrestamo" id="todos"
+               [value]="null" [(ngModel)]="estadoFiltro" (ngModelChange)="cargarPrestamos()">
+        <label class="form-check-label" for="todos">Todos</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- TABLA MAESTRO (PRÉSTAMOS) -->
+    <div class="table-responsive mb-4">
+      <table class="table table-hover table-sm align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>CodPres.</th>
+            <th>Fecha</th>
+            <th>Estudiante</th>
+            <th>F. Inicio</th>
+            <th>F. Fin</th>
+            <th>Tipo Pres.</th>
+            <th>Estado</th>
+            <th>B</th>
+            <th>V</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of prestamos; track p.codip) {
+            <tr [class.table-active]="prestamoSeleccionado?.codip === p.codip" style="cursor: pointer;" (click)="seleccionarPrestamo(p)">
+              <td>
+                <input class="form-check-input" type="radio" name="prestamoRadio" [checked]="prestamoSeleccionado?.codip === p.codip">
+              </td>
+              <td>{{ p.codip }}</td>
+              <td>{{ p.fecha }}</td>
+              <td>{{ p.nombreEstudiante }}</td>
+              <td>{{ p.fini }}</td>
+              <td>{{ p.ffin }}</td>
+              <td>{{ p.tipopres === 1 ? 'Domicilio' : 'Sala' }}</td>
+              <td>
+                @if (p.estado === 1) { <img src="iconospersonal/pulgar-arriba.png" style="width: 20px;"> }
+                @else { <img src="iconospersonal/pulgar-abajo.png" style="width: 20px;"> }
+              </td>
+              <td> <button type="button" class="btn btn-link btn-sm p-0" (click)="abrirEliminar(p)">
+                     <img src="iconospersonal/eliminar.png" style="width: 18px;">
+             </button>
+             <td>
+
+  <button type="button" class="btn btn-link btn-sm p-0" (click)="imprimirPrestamo(p)">
+    <img src="iconospersonal/impresora.png" style="width: 18px;">
+  </button>
+</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DETALLE DEL PRÉSTAMO (TABLA INFERIOR) -->
+    @if (prestamoSeleccionado) {
+      <div class="text-center fw-bold mb-3">
+        DETALLE DE PRÉSTAMO:
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle text-center">
+          <thead class="table-light">
+            <tr>
+              <th>Cod.Inv.</th>
+              <th class="text-start">Título Ejemplar</th>
+              <th style="width: 100px;">Estado</th>
+            </tr>
+          </thead>
+          <!-- DENTRO DE LA TABLA DE DETALLE -->
+<tbody>
+  @for (d of prestamoSeleccionado.detalle; track d.codinv) {
+    <tr>
+      <td>{{ d.codinv }}</td>
+      <td class="text-start">{{ d.tituloEjemplar }}</td>
+      <td>
+        <!-- 👇 REEMPLAZA LOS SPAN POR ESTOS ÍCONOS -->
+        @if (d.estado === 1) {
+          <img src="iconospersonal/prestado.png" title="Prestado" style="width: 22px; cursor: pointer;">
+        } @else {
+          <img src="iconospersonal/devuelto.png" title="Devuelto" style="width: 22px; cursor: pointer;">
+        }
+      </td>
+    </tr>
+  }
+</tbody>
+        </table>
+      </div>
+
+      <!-- Paginación visual (estilo Personal) -->
+      <nav>
+        <ul class="pagination pagination-sm justify-content-center mt-3">
+          <li class="page-item disabled"><a class="page-link" href="#">«</a></li>
+          <li class="page-item active"><a class="page-link" href="#">1</a></li>
+          <li class="page-item"><a class="page-link" href="#">»</a></li>
+        </ul>
+      </nav>
+    }
+  </div>
+</div>
+
+<!-- ================= MODAL CREAR PRÉSTAMO (B-12.1) ================= -->
+@if (mostrarModalCrear) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 650px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 10px; border: 1px solid #999;">
+
+        <div class="modal-header py-2 border-bottom border-dark">
+          <h6 class="modal-title text-dark">Nuevo Préstamo ..</h6>
+        </div>
+
+        <div class="modal-body px-4 py-3">
+
+          <!-- FECHA -->
+          <div class="row mb-2 align-items-center">
+            <label class="col-sm-3 col-form-label text-dark">Fecha:</label>
+            <div class="col-sm-9">
+              <input type="date" class="form-control form-control-sm border-dark" [(ngModel)]="formPrestamo.fecha">
+            </div>
+          </div>
+
+          <!-- FECHA INICIO -->
+          <div class="row mb-2 align-items-center">
+            <label class="col-sm-3 col-form-label text-dark">Fecha Inicio:</label>
+            <div class="col-sm-9">
+              <input type="date" class="form-control form-control-sm border-dark" [(ngModel)]="formPrestamo.fini">
+            </div>
+          </div>
+
+          <!-- FECHA FIN -->
+          <div class="row mb-2 align-items-center">
+            <label class="col-sm-3 col-form-label text-dark">Fecha Fin:</label>
+            <div class="col-sm-9">
+              <input type="date" class="form-control form-control-sm border-dark" [(ngModel)]="formPrestamo.ffin">
+            </div>
+          </div>
+
+          <!-- TIPO PRÉSTAMO -->
+          <div class="row mb-2 align-items-center">
+            <label class="col-sm-3 col-form-label text-dark">Tipo Préstamo:</label>
+            <div class="col-sm-9 d-flex gap-4">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" [value]="2" [(ngModel)]="formPrestamo.tipopres" id="sala">
+                <label class="form-check-label text-dark" for="sala">En Sala</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" [value]="1" [(ngModel)]="formPrestamo.tipopres" id="domicilio">
+                <label class="form-check-label text-dark" for="domicilio">Domicilio</label>
+              </div>
+            </div>
+          </div>
+<!-- ESTUDIANTE -->
+<div class="row mb-4 align-items-center">
+  <label class="col-sm-3 col-form-label text-dark">Estudiante:</label>
+  <div class="col-sm-9">
+    <!-- 👇 CAMBIA formPrestamo.ci POR formPrestamo.codper -->
+    <select class="form-select form-select-sm border-dark" name="estudiante" [(ngModel)]="formPrestamo.codper">
+      <option [ngValue]="null">Seleccionar Estudiante ..</option>
+      @for (e of estudiantes; track e.codper) {
+        <!-- 👇 CAMBIA e.ci POR e.codper -->
+        <option [ngValue]="e.codper">{{ e.ap }} {{ e.nombre }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+          <!-- DETALLE EJEMPLARES (IGUAL AL PDF) -->
+          <div class="mb-2">
+            <label class="fw-bold text-dark mb-1">DETALLE EJEMPLARES:</label>
+
+            <div class="table-responsive bg-white border border-dark">
+              <table class="table table-sm mb-0 text-center align-middle">
+                <thead class="table-light border-bottom border-dark">
+                  <tr>
+                    <th style="width: 50px;">#</th>
+                    <th style="width: 120px;">Cod.Inv.</th>
+                    <th>Título Ejemplar</th>
+                    <th style="width: 50px;">B</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- FILA PARA AGREGAR (El combo y botones) -->
+                  <tr>
+                    <td>
+                      <button type="button" class="btn btn-primary btn-sm rounded-circle p-0" style="width: 25px; height: 25px;" (click)="agregarEjemplar()">
+                        +
+                      </button>
+                    </td>
+                    <td colspan="2">
+                      <select class="form-select form-select-sm border-dark" [(ngModel)]="ejemplarTemporal">
+                        <option [ngValue]="null">Combo Box (Seleccione libro)</option>
+                        @for (ej of ejemplaresDisponibles; track ej.codinv) {
+                          <option [ngValue]="ej.codinv">{{ ej.codinv }} - {{ ej.tituloTexto }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-danger btn-sm rounded-circle p-0" style="width: 25px; height: 25px;" (click)="ejemplarTemporal = null">
+                        X
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- FILAS DE LOS LIBROS AGREGADOS -->
+                  @for (id of formPrestamo.ejemplaresIds; track id; let i = $index) {
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ id }}</td>
+                      <td class="text-start">Ejemplar #{{ id }}</td>
+                      <td>
+                        <button type="button" class="btn btn-danger btn-sm p-0 px-2" (click)="quitarEjemplar(id)">
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="guardarPrestamo()">Guardar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalCrear = false">Cancelar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL CONFIRMACIÓN (B-5) -->
+@if (mostrarConfirmacion) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+        <div class="modal-body text-center py-4">
+          <h5 class="text-dark">{{ mensajeConfirmacion }}</h5>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarAccion()">Aceptar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="cancelarConfirmacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+<!-- ================= TOAST DE NOTIFICACIONES ================= -->
+@if (mostrarToast) {
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 5000;">
+    <div class="toast show align-items-center text-white border-0"
+         [ngClass]="{
+           'bg-success': tipoToast === 'success',
+           'bg-warning': tipoToast === 'warning',
+           'bg-info': tipoToast === 'info'
+         }"
+         role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">
+          {{ mensajeToast }}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="mostrarToast = false"></button>
+      </div>
+    </div>
+  </div>
+}
+<!-- ================= MODAL ELIMINAR PRÉSTAMO (B-12.2) ================= -->
+@if (mostrarModalEliminar) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+        <div class="modal-body text-center py-4">
+          <h5 class="text-dark">Seguro de Eliminar el Préstamo ?</h5>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarEliminar()">Aceptar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarModalEliminar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

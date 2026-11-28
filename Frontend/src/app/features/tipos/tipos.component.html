@@ -1,0 +1,235 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Gestión Tipos de Material:</h4>
+      <button class="btn btn-success d-flex align-items-center gap-2" (click)="abrirCrear()">
+        <img src="iconospersonal/anadir.png" alt="Nuevo" style="width: 24px;">
+        <span>Nuevo Tipo</span>
+      </button>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="row g-2 mb-3 align-items-end">
+      <div class="col-md-3">
+        <label class="fw-bold small">Filtro:</label>
+        <input type="text" class="form-control form-control-sm"
+               [(ngModel)]="filtro" (keyup.enter)="buscar()" placeholder="Nombre del tipo">
+      </div>
+
+      <div class="col-md-5">
+        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn"
+                  [class.btn-primary]="estadoFiltro === 1"
+                  [class.btn-outline-primary]="estadoFiltro !== 1"
+                  (click)="cambiarFiltroEstado(1)">Activos</button>
+          <button type="button" class="btn"
+                  [class.btn-primary]="estadoFiltro === 0"
+                  [class.btn-outline-primary]="estadoFiltro !== 0"
+                  (click)="cambiarFiltroEstado(0)">Bajas</button>
+          <button type="button" class="btn"
+                  [class.btn-primary]="estadoFiltro === null"
+                  [class.btn-outline-primary]="estadoFiltro !== null"
+                  (click)="cambiarFiltroEstado(null)">Todos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    @if (cargando) {
+      <div class="text-center py-4">Cargando...</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Nombre del Tipo</th>
+              <th style="width: 80px;" class="text-center">Estado</th>
+              <th style="width: 50px;" class="text-center">Modificar</th>
+              <th style="width: 50px;" class="text-center">Eliminar</th>
+              <th style="width: 50px;" class="text-center">Habilitar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tipo of tiposPaginados; track tipo.coditipo) {
+              <tr>
+                <td>{{ tipo.nombre }}</td>
+                <td class="text-center">
+                  @if (tipo.estado === 1) {
+                    <img src="iconospersonal/pulgar-arriba.png" alt="Activo" style="width: 24px;">
+                  } @else {
+                    <img src="iconospersonal/pulgar-abajo.png" alt="Baja" style="width: 24px;">
+                  }
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-link btn-sm p-0" (click)="abrirEditar(tipo)" title="Modificar">
+                    <img src="iconospersonal/modificar.png" style="width: 20px;">
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-link btn-sm p-0" (click)="abrirEliminar(tipo)" title="Eliminar">
+                    <img src="iconospersonal/eliminar.png" style="width: 20px;">
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-link btn-sm p-0" (click)="abrirHabilitar(tipo)" title="Habilitar">
+                    <img src="iconospersonal/actualizar.png" style="width: 20px;">
+                  </button>
+                </td>
+              </tr>
+            }
+            @if (tiposPaginados.length === 0) {
+              <tr>
+                <td colspan="5" class="text-center text-muted py-3">Sin resultados</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+            <!-- PAGINACIÓN -->
+      @if (totalPaginas > 1) {
+        <nav>
+          <ul class="pagination pagination-sm justify-content-center">
+            <li class="page-item" [class.disabled]="paginaActual === 1">
+              <a class="page-link" style="cursor: pointer;" (click)="cambiarPagina(paginaActual - 1)">«</a>
+            </li>
+            @for (n of paginasArray; track n) {
+              <li class="page-item" [class.active]="n === paginaActual">
+                <a class="page-link" style="cursor: pointer;" (click)="cambiarPagina(n)">{{ n }}</a>
+              </li>
+            }
+            <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+              <a class="page-link" style="cursor: pointer;" (click)="cambiarPagina(paginaActual + 1)">»</a>
+            </li>
+          </ul>
+        </nav>
+      }
+    }
+  </div>
+</div>
+
+<!-- MODAL CREAR (B-8-1) -->
+@if (mostrarModalCrear) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Adicionar Tipos ..</h5>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombre del Tipo:</label>
+            <input type="text" class="form-control" [(ngModel)]="formTipo.nombre">
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="swCrear"
+                   [checked]="formTipo.sw === 1"
+                   (change)="formTipo.sw = $any($event.target).checked ? 1 : 0">
+            <label class="form-check-label" for="swCrear">Con Documento (Sube libro digital)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="guardarTipo()">Guardar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalCrear = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL EDITAR (B-8-2) -->
+@if (mostrarModalEditar && tipoSeleccionado) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Modificar Datos del Tipo..</h5>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombre del Tipo:</label>
+            <input type="text" class="form-control" [(ngModel)]="formTipo.nombre">
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="swEditar"
+                   [checked]="formTipo.sw === 1"
+                   (change)="formTipo.sw = $any($event.target).checked ? 1 : 0">
+            <label class="form-check-label" for="swEditar">Con Documento (Sube libro digital)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="guardarEdicion()">Modificar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalEditar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL ELIMINAR -->
+@if (mostrarModalEliminar && tipoSeleccionado) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>¿Seguro de Eliminar el Tipo?</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-primary" (click)="confirmarEliminar()">Aceptar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalEliminar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL HABILITAR -->
+@if (mostrarModalHabilitar && tipoSeleccionado) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>¿Seguro de Habilitar el Tipo?</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-primary" (click)="confirmarHabilitar()">Aceptar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalHabilitar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- CONFIRMACIÓN GENÉRICA (B-5) -->
+@if (mostrarConfirmacion) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>{{ mensajeConfirmacion }}</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-primary" (click)="confirmarAccion()">Aceptar</button>
+          <button class="btn btn-secondary" (click)="cancelarConfirmacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- TOAST -->
+@if (mostrarToast) {
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 4000;">
+    <div class="toast show align-items-center border-0"
+         [class.text-bg-success]="tipoToast === 'success'"
+         [class.text-bg-warning]="tipoToast === 'warning'"
+         [class.text-bg-info]="tipoToast === 'info'">
+      <div class="d-flex">
+        <div class="toast-body">{{ mensajeToast }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="mostrarToast = false"></button>
+      </div>
+    </div>
+  </div>
+}

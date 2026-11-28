@@ -1,0 +1,25 @@
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Vista Ejemplar: {{ titulo }}</h5>
+    <div>
+      <!-- 👇 Botón extra por si el iframe falla -->
+      @if (documentoUrl) {
+        <a [href]="urlPdfOriginal" target="_blank" class="btn btn-primary btn-sm me-2">Abrir en Pestaña Nueva</a>
+      }
+      <a routerLink="/buscar-ejemplares" class="btn btn-outline-secondary btn-sm">Volver a Buscar</a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-dark">
+    <div class="card-body p-0" style="height: 80vh; background-color: #525659;">
+      <!-- Visor del PDF -->
+      @if (documentoUrl) {
+        <iframe [src]="documentoUrl" width="100%" height="100%" style="border: none;"></iframe>
+      } @else {
+        <div class="d-flex justify-content-center align-items-center h-100 text-white">
+          <h4>Cargando documento o el documento no existe...</h4>
+        </div>
+      }
+    </div>
+  </div>
+</div>

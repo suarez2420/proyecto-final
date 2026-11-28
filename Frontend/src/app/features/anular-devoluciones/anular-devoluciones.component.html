@@ -1,0 +1,141 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Anular Devoluciones:</h4>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="row g-2 mb-3 align-items-end">
+      <div class="col-md-2">
+        <label class="small fw-bold">Fecha Inicio:</label>
+        <input type="date" class="form-control form-control-sm" [(ngModel)]="filtroFechaInicio">
+      </div>
+      <div class="col-md-2">
+        <label class="small fw-bold">Fecha Fin:</label>
+        <input type="date" class="form-control form-control-sm" [(ngModel)]="filtroFechaFin">
+      </div>
+      <div class="col-md-4">
+        <label class="small fw-bold">Estudiante:</label>
+        <input type="text" class="form-control form-control-sm" placeholder="Nombre o Apellido" [(ngModel)]="filtroEstudiante">
+      </div>
+      <div class="col-md-4">
+        <div class="d-flex gap-3 small mb-1">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoAnular" [checked]="estadoFiltro === 1" (change)="cambiarFiltroEstado(1)">
+            <label class="form-check-label">Activos</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoAnular" [checked]="estadoFiltro === 0" (change)="cambiarFiltroEstado(0)">
+            <label class="form-check-label">Bajas</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoAnular" [checked]="estadoFiltro === null" (change)="cambiarFiltroEstado(null)">
+            <label class="form-check-label">Todos</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA MAESTRO -->
+    <div class="table-responsive mb-4">
+      <table class="table table-hover table-sm align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>Cod.Dev.</th>
+            <th>Fecha</th>
+            <th>Estudiante</th>
+            <th>Estado</th>
+            <th style="width: 50px;">B</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of devolucionesFiltradas; track d.codip) {
+            <tr [class.table-active]="devolucionSeleccionada?.codip === d.codip" style="cursor: pointer;" (click)="seleccionarDevolucion(d)">
+              <td>
+                <input class="form-check-input" type="radio" name="devolucionRadio" [checked]="devolucionSeleccionada?.codip === d.codip">
+              </td>
+              <td>{{ d.codip }}</td>
+              <td>{{ d.fecha }}</td>
+              <td>{{ d.nombreEstudiante }}</td>
+              <td>
+                @if (d.estado === 1) { <img src="iconospersonal/pulgar-arriba.png" style="width: 20px;"> }
+                @else { <img src="iconospersonal/pulgar-abajo.png" style="width: 20px;"> }
+              </td>
+              <td>
+                @if (d.estado === 1) {
+                  <button type="button" class="btn btn-link btn-sm p-0" (click)="seleccionarDevolucion(d); abrirConfirmacionAnular(); $event.stopPropagation()">
+                    <img src="iconospersonal/eliminar.png" style="width: 18px;" title="Anular Devolución">
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        @if (devolucionesFiltradas.length === 0) {
+  <tr>
+    <td colspan="6" class="text-muted py-3">
+      No se encontraron devoluciones
+    </td>
+  </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DETALLE DE DEVOLUCIONES -->
+    @if (devolucionSeleccionada) {
+      <div class="text-center fw-bold mb-3">
+        DETALLE DE DEVOLUCIONES:
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle text-center">
+          <thead class="table-light">
+            <tr>
+              <th class="text-start">Título Ejemplar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (det of devolucionSeleccionada.detalle; track det.codinv) {
+              <tr>
+                <td class="text-start">{{ det.tituloEjemplar }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ================= MODAL CONFIRMACIÓN (B-5) ================= -->
+@if (mostrarConfirmacion) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content" style="background-color: #f0f0f0; border-radius: 15px; border: 1px solid #999;">
+        <div class="modal-body text-center py-4">
+          <h5 class="text-dark">¿Seguro de Anular esta Devolución?<br><small class="text-muted fs-6">Los libros volverán al estado "Prestado".</small></h5>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarAnular()">Aceptar</button>
+          <button type="button" class="btn btn-secondary px-4 ms-2" (click)="mostrarConfirmacion = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= TOAST ================= -->
+@if (mostrarToast) {
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 5000;">
+    <div class="toast show align-items-center text-white border-0"
+         [ngClass]="{'bg-success': tipoToast === 'success', 'bg-warning': tipoToast === 'warning', 'bg-info': tipoToast === 'info'}"
+         role="alert">
+      <div class="d-flex">
+        <div class="toast-body">{{ mensajeToast }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="mostrarToast = false"></button>
+      </div>
+    </div>
+  </div>
+}

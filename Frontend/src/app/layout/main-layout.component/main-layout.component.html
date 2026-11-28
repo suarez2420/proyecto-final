@@ -1,0 +1,316 @@
+<div class="main d-flex">
+
+  <!-- ============================================================ -->
+  <!-- SIDEBAR                                                       -->
+  <!-- ============================================================ -->
+<!-- SIDEBAR (solo visible cuando hay login) -->
+@if (nombreUsuario !== 'Invitado') {
+  <aside
+    id="sidebar"
+    class="bg-dark text-white d-flex flex-column"
+    [style.width]="sidebarColapsado ? '64px' : '264px'"
+    style="transition: width 0.25s ease; min-height: 100vh;">
+
+    <!-- LOGO -->
+    <div class="p-3 text-center border-bottom border-secondary">
+      @if (!sidebarColapsado) {
+        <a href="#" class="text-white text-decoration-none fw-bold d-block">
+          <img src="images/Book1.png" class="img-fluid mb-2" style="max-width: 90px;" alt="Logo">
+          <div>Biblioteca</div>
+        </a>
+      } @else {
+        <img src="images/Book1.png" class="img-fluid" style="max-width: 40px;" alt="Logo">
+      }
+    </div>
+
+    <!-- BOTÓN TOGGLE -->
+    <div class="p-2 border-bottom border-secondary">
+      <button
+        type="button"
+        class="btn btn-outline-light w-100"
+        (click)="toggleSidebar()"
+        [title]="sidebarColapsado ? 'Expandir menú' : 'Colapsar menú'">
+        <i class="bi" [class.bi-list]="sidebarColapsado"
+                     [class.bi-arrow-left-circle]="!sidebarColapsado"></i>
+      </button>
+    </div>
+
+    <!-- MENÚS -->
+    <ul class="nav flex-column p-0 flex-grow-1 overflow-auto">
+
+      <!-- Inicio -->
+      <li class="nav-item">
+        <a
+          class="nav-link text-white d-flex align-items-center gap-2 py-3 px-3"
+          [class.justify-content-center]="sidebarColapsado"
+          [routerLink]="['/dashboard']"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [title]="sidebarColapsado ? 'Inicio' : ''">
+          <i class="bi bi-house-door fs-5"></i>
+          @if (!sidebarColapsado) {
+            <span>Inicio</span>
+          }
+        </a>
+      </li>
+
+      <!-- Menús dinámicos -->
+      @for (menu of menus; track menu.codM) {
+        <li class="nav-item">
+
+          <a
+            class="nav-link text-white d-flex align-items-center py-3 px-3"
+            [class.justify-content-center]="sidebarColapsado"
+            [class.justify-content-between]="!sidebarColapsado"
+            style="cursor: pointer;"
+            (click)="toggleMenu(menu.codM)"
+            [title]="sidebarColapsado ? menu.nombre : ''">
+
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-folder fs-5"></i>
+              @if (!sidebarColapsado) {
+                <span>{{ menu.nombre }}</span>
+              }
+            </span>
+
+            @if (!sidebarColapsado) {
+              <i class="bi"
+                 [class.bi-chevron-down]="menuAbierto !== menu.codM"
+                 [class.bi-chevron-up]="menuAbierto === menu.codM"></i>
+            }
+          </a>
+
+          @if (menuAbierto === menu.codM && !sidebarColapsado) {
+            <ul class="nav flex-column bg-black bg-opacity-25">
+              @for (proceso of menu.procesos; track proceso.cod) {
+                <li class="nav-item">
+                  <a
+                    class="nav-link text-white d-flex align-items-center gap-2 py-2 ps-5"
+                    [routerLink]="[proceso.enlace]"
+                    routerLinkActive="active">
+                    <i class="bi bi-link-45deg"></i>
+                    <span>{{ proceso.nombre }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+
+        </li>
+      }
+
+    </ul>
+
+  </aside>
+}
+  <!-- ============================================================ -->
+  <!-- CONTENIDO PRINCIPAL                                           -->
+  <!-- ============================================================ -->
+  <div class="main-content flex-grow-1">
+
+    <!-- NAVBAR -->
+    <nav
+      class="navbar navbar-expand-lg bg-dark border-bottom"
+      data-bs-theme="dark">
+
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center me-auto" href="#">
+          <img
+            src="images/Book2.png"
+            alt="Logo"
+            class="navbar-logo me-2">
+          <span class="navbar-title d-none d-sm-inline">
+            BIBLIOTECA
+          </span>
+        </a>
+<span class="fecha-navbar">
+  {{ fechaActual }}
+</span>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+
+          <!-- Dropdown de roles -->
+          <div class="dropdown">
+            <button
+              class="btn btn-outline-light btn-sm dropdown-toggle role-btn"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+              {{ rolSeleccionado ? rolSeleccionado.nombre : 'Sin roles' }}
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end role-menu">
+              @if (roles.length === 0) {
+                <li>
+                  <span class="dropdown-item-text text-muted small">
+                    Sin roles asignados
+                  </span>
+                </li>
+              }
+              @for (rol of roles; track rol.codr) {
+                <li>
+                  <a class="dropdown-item" (click)="seleccionarRol(rol)">
+                    {{ rol.nombre }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <!-- Botón usuario -->
+          <button
+            type="button"
+            class="btn btn-light p-1 user-toggle-btn"
+            (click)="toggleUsuario($event)"
+            aria-label="Abrir menú de usuario">
+            <img
+              [src]="urlFotoUsuario"
+              alt="Usuario"
+              class="user-icon"
+              onerror="this.src='images/User.png'">
+          </button>
+
+        </div>
+
+      </div>
+
+    </nav>
+
+    <!-- ÁREA DE CONTENIDOS -->
+    <main class="p-3">
+      <div class="container-fluid">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- POPUP DE USUARIO                                              -->
+<!-- ============================================================ -->
+@if (mostrarUsuario) {
+  <div class="user-popup position-fixed bg-white border shadow">
+    <div class="p-3">
+
+      <div class="row align-items-center g-0">
+
+        <div class="col-4 text-center">
+          <div class="user-photo-box">
+            <img
+              [src]="urlFotoUsuario"
+              alt="Usuario"
+              class="user-icon-popup"
+              onerror="this.src='images/User.png'">
+
+            <button
+              type="button"
+              class="btn btn-primary btn-sm w-100 mt-1"
+              style="font-size: 0.75rem;"
+              (click)="abrirCambiarFoto($event)">
+              <i class="bi bi-camera-fill me-1"></i>
+              Cambiar foto
+            </button>
+          </div>
+        </div>
+
+        <div class="col-8 text-center">
+          <div class="fw-bold user-name">
+            {{ nombreUsuario }}
+          </div>
+          <small class="text-muted d-block">Usuario</small>
+        </div>
+
+      </div>
+
+      <hr class="my-3">
+
+      <div class="text-center">
+        @if (nombreUsuario === 'Invitado') {
+          <button
+            type="button"
+            class="btn btn-primary btn-sm w-100"
+            (click)="abrirLogin()">
+            Conectarse
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-danger btn-sm w-100"
+            (click)="cerrarSesion()">
+            Cerrar sesión
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ============================================================ -->
+<!-- LOGIN                                                         -->
+<!-- ============================================================ -->
+@if (mostrarLogin) {
+  <app-login
+    (loginExitoso)="loginExitoso($event)"
+    (cancelar)="cancelarLogin()">
+  </app-login>
+}
+
+<!-- ============================================================ -->
+<!-- MODAL MODIFICAR FOTO                                          -->
+<!-- ============================================================ -->
+@if (mostrarModalFoto) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">Modificar Foto..</h5>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Nueva Foto:</label>
+            <div class="input-group">
+              <input
+                type="text"
+                class="form-control"
+                [value]="nombreArchivoSeleccionado || 'Ningún archivo seleccionado'"
+                readonly>
+
+              <label class="btn btn-outline-secondary mb-0">
+                <i class="bi bi-folder2-open"></i> Browse
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  (change)="onArchivoSeleccionado($event)">
+              </label>
+            </div>
+          </div>
+
+          @if (urlPreviewFoto) {
+            <div class="text-center mt-3">
+              <small class="text-muted d-block mb-1">Vista previa:</small>
+              <img
+                [src]="urlPreviewFoto"
+                style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid #ddd;"
+                alt="Preview">
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="confirmarCambioFoto()">
+            Modificar
+          </button>
+          <button class="btn btn-secondary" (click)="cancelarCambioFoto()">
+            Cancelar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}

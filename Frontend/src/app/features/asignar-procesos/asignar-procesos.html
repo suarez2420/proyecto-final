@@ -1,0 +1,142 @@
+<div class="container-fluid py-4">
+  <h4 class="mb-4 fw-bold">Asignación Procesos a Menú:</h4>
+
+  <div class="row">
+    <!-- COLUMNA IZQUIERDA: MENÚS -->
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="text-center fw-bold mb-3">Lista de Menús</h5>
+
+          <div class="mb-3">
+            <label class="small fw-bold">Filtro:</label>
+            <!-- 👇 keyup.enter como pide el documento -->
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filtroMenu" (keyup.enter)="filtrarMenus()" placeholder="Nombre del Menú">
+          </div>
+
+          <table class="table table-bordered table-sm text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th width="10%">#</th>
+                <th>LISTA DE MENUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of menusPaginados; track m.codM) {
+                <tr [class.table-primary]="menuSeleccionado?.codM === m.codM">
+                  <td>
+                    <input type="radio" name="menuRadio"
+                           [checked]="menuSeleccionado?.codM === m.codM"
+                           (change)="seleccionarMenu(m)">
+                  </td>
+                  <td class="text-start">{{ m.nombre }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2" class="text-muted">No hay menús</td></tr>
+              }
+            </tbody>
+          </table>
+
+          <!-- Paginación Menús -->
+          @if (totalPaginasMenu > 1) {
+            <nav class="d-flex justify-content-center mt-2">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="paginaMenu === 1">
+                  <button class="page-link" (click)="cambiarPaginaMenu(paginaMenu - 1); $event.preventDefault()">«</button>
+                </li>
+                @for (n of paginasArrayMenu; track n) {
+                  <li class="page-item" [class.active]="n === paginaMenu">
+                    <button class="page-link" (click)="cambiarPaginaMenu(n); $event.preventDefault()">{{ n }}</button>
+                  </li>
+                }
+                <li class="page-item" [class.disabled]="paginaMenu === totalPaginasMenu">
+                  <button class="page-link" (click)="cambiarPaginaMenu(paginaMenu + 1); $event.preventDefault()">»</button>
+                </li>
+              </ul>
+            </nav>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: PROCESOS -->
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="text-center fw-bold mb-3">Lista de Procesos</h5>
+
+          <div class="row mb-3 align-items-end">
+            <div class="col-md-5">
+              <label class="small fw-bold">Filtro:</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="filtroProceso" (keyup.enter)="filtrarProcesos()" placeholder="Nombre del Proceso">
+            </div>
+            <div class="col-md-7">
+              <div class="d-flex gap-2 small">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="asignacion" value="todos" [(ngModel)]="filtroAsignacion" (change)="filtrarProcesos()">
+                  <label class="form-check-label">Todos</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="asignacion" value="asignados" [(ngModel)]="filtroAsignacion" (change)="filtrarProcesos()">
+                  <label class="form-check-label">SI asignados</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="asignacion" value="no_asignados" [(ngModel)]="filtroAsignacion" (change)="filtrarProcesos()">
+                  <label class="form-check-label">NO Asignados</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <table class="table table-bordered table-sm text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th width="10%">#</th>
+                <th>LISTA DE PROCESOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of procesosPaginados; track p.cod) {
+                <tr>
+                  <td>
+                    <input type="checkbox" class="form-check-input"
+                           [checked]="estaAsignado(p)"
+                           (change)="toggleProceso(p, $event)"
+                           [disabled]="!menuSeleccionado">
+                  </td>
+                  <td class="text-start">{{ p.nombre }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="2" class="text-muted">
+                    @if (!menuSeleccionado) { Seleccione un menú para ver procesos }
+                    @else { No hay procesos }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <!-- Paginación Procesos -->
+          @if (totalPaginasProceso > 1) {
+            <nav class="d-flex justify-content-center mt-2">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="paginaProceso === 1">
+                  <button class="page-link" (click)="cambiarPaginaProceso(paginaProceso - 1); $event.preventDefault()">«</button>
+                </li>
+                @for (n of paginasArrayProceso; track n) {
+                  <li class="page-item" [class.active]="n === paginaProceso">
+                    <button class="page-link" (click)="cambiarPaginaProceso(n); $event.preventDefault()">{{ n }}</button>
+                  </li>
+                }
+                <li class="page-item" [class.disabled]="paginaProceso === totalPaginasProceso">
+                  <button class="page-link" (click)="cambiarPaginaProceso(paginaProceso + 1); $event.preventDefault()">»</button>
+                </li>
+              </ul>
+            </nav>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

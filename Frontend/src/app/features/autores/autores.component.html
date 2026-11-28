@@ -1,0 +1,267 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Gestión Autores :</h4>
+      <button class="btn btn-success d-flex align-items-center gap-2" (click)="abrirCrear()">
+        <img src="iconospersonal/anadir.png" alt="Nuevo" style="width: 24px;">
+        <span>Nuevo Autor</span>
+      </button>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="row g-2 mb-3 align-items-end">
+      <div class="col-md-3">
+        <label class="fw-bold small">Filtro:</label>
+        <input type="text" class="form-control form-control-sm"
+               [(ngModel)]="filtro" (keyup.enter)="buscar()" placeholder="Nombre o Apellidos">
+      </div>
+
+      <div class="col-md-5">
+        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn"
+                  [class.btn-primary]="estadoFiltro === 1"
+                  [class.btn-outline-primary]="estadoFiltro !== 1"
+                  (click)="cambiarFiltroEstado(1)">Activos</button>
+          <button type="button" class="btn"
+                  [class.btn-primary]="estadoFiltro === 0"
+                  [class.btn-outline-primary]="estadoFiltro !== 0"
+                  (click)="cambiarFiltroEstado(0)">Bajas</button>
+          <button type="button" class="btn"
+                  [class.btn-primary]="estadoFiltro === null"
+                  [class.btn-outline-primary]="estadoFiltro !== null"
+                  (click)="cambiarFiltroEstado(null)">Todos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    @if (cargando) {
+      <div class="text-center py-4">Cargando...</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle">
+                <thead class="table-light">
+            <tr>
+              <th>Apellidos y Nombres</th>
+              <th style="width: 80px;" class="text-center">Estado</th>
+              <th style="width: 50px;" class="text-center">Modificar</th>
+              <th style="width: 50px;" class="text-center">Borrar</th>
+              <th style="width: 50px;" class="text-center">Habilitar</th>
+              <th style="width: 50px;" class="text-center">imprimir</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (autor of autoresPaginados; track autor.coda) {
+              <tr>
+                <td>{{ autor.ap }} {{ autor.am }}, {{ autor.nombre }}</td>
+                <td class="text-center">
+                  @if (autor.estado === 1) {
+                    <img src="iconospersonal/pulgar-arriba.png" alt="Activo" style="width: 24px;">
+                  } @else {
+                    <img src="iconospersonal/pulgar-abajo.png" alt="Baja" style="width: 24px;">
+                  }
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-link btn-sm p-0" (click)="abrirEditar(autor)" title="Modificar">
+                    <img src="iconospersonal/modificar.png" style="width: 20px;">
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-link btn-sm p-0" (click)="abrirEliminar(autor)" title="Eliminar">
+                    <img src="iconospersonal/eliminar.png" style="width: 20px;">
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-link btn-sm p-0" (click)="abrirHabilitar(autor)" title="Habilitar">
+                    <img src="iconospersonal/actualizar.png" style="width: 20px;">
+                  </button>
+                </td>
+                    <td class="text-center">
+                  <button class="btn btn-link btn-sm p-0" (click)="abrirVerImprimir(autor)" title="Ver / Imprimir">
+                    <img src="iconospersonal/impresora.png" style="width: 20px;">
+                  </button>
+                </td>
+              </tr>
+            }
+            @if (autoresPaginados.length === 0) {
+              <tr>
+                <td colspan="5" class="text-center text-muted py-3">Sin resultados</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+           <!-- PAGINACIÓN -->
+      @if (totalPaginas > 1) {
+        <nav>
+          <ul class="pagination pagination-sm justify-content-center">
+            <li class="page-item" [class.disabled]="paginaActual === 1">
+              <a class="page-link" style="cursor: pointer;" (click)="cambiarPagina(paginaActual - 1)">«</a>
+            </li>
+            @for (n of paginasArray; track n) {
+              <li class="page-item" [class.active]="n === paginaActual">
+                <a class="page-link" style="cursor: pointer;" (click)="cambiarPagina(n)">{{ n }}</a>
+              </li>
+            }
+            <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+              <a class="page-link" style="cursor: pointer;" (click)="cambiarPagina(paginaActual + 1)">»</a>
+            </li>
+          </ul>
+        </nav>
+      }
+    }
+  </div>
+</div>
+
+<!-- MODAL CREAR (B-9-1) -->
+@if (mostrarModalCrear) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Adicionar Nuevo Autor ..</h5>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombre:</label>
+            <input type="text" class="form-control" [(ngModel)]="formAutor.nombre">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Ap. Paterno:</label>
+            <input type="text" class="form-control" [(ngModel)]="formAutor.ap">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Ap. Materno:</label>
+            <input type="text" class="form-control" [(ngModel)]="formAutor.am">
+          </div>
+          <div class="mb-3">
+            <label class="form-label d-block">Género:</label>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="M" [(ngModel)]="formAutor.genero" id="genM">
+              <label class="form-check-label" for="genM">Masculino</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="F" [(ngModel)]="formAutor.genero" id="genF">
+              <label class="form-check-label" for="genF">Femenino</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="guardarAutor()">Guardar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalCrear = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL EDITAR (B-9-2) -->
+@if (mostrarModalEditar && autorSeleccionado) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Modificar Datos del Autor ..</h5>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombre:</label>
+            <input type="text" class="form-control" [(ngModel)]="formAutor.nombre">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Ap. Paterno:</label>
+            <input type="text" class="form-control" [(ngModel)]="formAutor.ap">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Ap. Materno:</label>
+            <input type="text" class="form-control" [(ngModel)]="formAutor.am">
+          </div>
+          <div class="mb-3">
+            <label class="form-label d-block">Género:</label>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="M" [(ngModel)]="formAutor.genero" id="genMEdit">
+              <label class="form-check-label" for="genMEdit">Masculino</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="F" [(ngModel)]="formAutor.genero" id="genFEdit">
+              <label class="form-check-label" for="genFEdit">Femenino</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="guardarEdicion()">Modificar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalEditar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL ELIMINAR (B-9-3) -->
+@if (mostrarModalEliminar && autorSeleccionado) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>¿Seguro de Eliminar el Autor?</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-primary" (click)="confirmarEliminar()">Aceptar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalEliminar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL HABILITAR (B-9-4) -->
+@if (mostrarModalHabilitar && autorSeleccionado) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.5); z-index: 2000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>¿Seguro de Habilitar el Autor?</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-primary" (click)="confirmarHabilitar()">Aceptar</button>
+          <button class="btn btn-secondary" (click)="mostrarModalHabilitar = false">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- CONFIRMACIÓN GENÉRICA (B-5) -->
+@if (mostrarConfirmacion) {
+  <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,.6); z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <h5>{{ mensajeConfirmacion }}</h5>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-primary" (click)="confirmarAccion()">Aceptar</button>
+          <button class="btn btn-secondary" (click)="cancelarConfirmacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- TOAST -->
+@if (mostrarToast) {
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 4000;">
+    <div class="toast show align-items-center border-0"
+         [class.text-bg-success]="tipoToast === 'success'"
+         [class.text-bg-warning]="tipoToast === 'warning'"
+         [class.text-bg-info]="tipoToast === 'info'">
+      <div class="d-flex">
+        <div class="toast-body">{{ mensajeToast }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="mostrarToast = false"></button>
+      </div>
+    </div>
+  </div>
+}

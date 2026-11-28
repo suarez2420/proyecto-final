@@ -1,0 +1,141 @@
+<div class="container-fluid py-4">
+  <h4 class="mb-4 fw-bold">Asignación Roles a Usuario:</h4>
+
+  <div class="row">
+    <!-- COLUMNA IZQUIERDA: USUARIOS -->
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="text-center fw-bold mb-3">Lista de Usuarios</h5>
+
+          <div class="mb-3">
+            <label class="small fw-bold">Filtro:</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filtroUsuario" (keyup.enter)="filtrarUsuarios()" placeholder="Nombre y apellidos del Usuario">
+          </div>
+
+          <table class="table table-bordered table-sm text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th width="10%">#</th>
+                <th>LISTA DE USUARIOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of usuariosPaginados; track u.login) {
+                <tr [class.table-primary]="usuarioSeleccionado?.login === u.login">
+                  <td>
+                    <input type="radio" name="usuarioRadio"
+                           [checked]="usuarioSeleccionado?.login === u.login"
+                           (change)="seleccionarUsuario(u)">
+                  </td>
+                  <td class="text-start">{{ u.nombreCompleto }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2" class="text-muted">No hay usuarios</td></tr>
+              }
+            </tbody>
+          </table>
+
+          <!-- Paginación Usuarios -->
+          @if (totalPaginasUsuario > 1) {
+            <nav class="d-flex justify-content-center mt-2">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="paginaUsuario === 1">
+                  <button class="page-link" (click)="cambiarPaginaUsuario(paginaUsuario - 1); $event.preventDefault()">«</button>
+                </li>
+                @for (n of paginasArrayUsuario; track n) {
+                  <li class="page-item" [class.active]="n === paginaUsuario">
+                    <button class="page-link" (click)="cambiarPaginaUsuario(n); $event.preventDefault()">{{ n }}</button>
+                  </li>
+                }
+                <li class="page-item" [class.disabled]="paginaUsuario === totalPaginasUsuario">
+                  <button class="page-link" (click)="cambiarPaginaUsuario(paginaUsuario + 1); $event.preventDefault()">»</button>
+                </li>
+              </ul>
+            </nav>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: ROLES -->
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="text-center fw-bold mb-3">Lista de Roles</h5>
+
+          <div class="row mb-3 align-items-end">
+            <div class="col-md-5">
+              <label class="small fw-bold">Filtro:</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="filtroRol" (keyup.enter)="filtrarRoles()" placeholder="Nombre del Rol">
+            </div>
+            <div class="col-md-7">
+              <div class="d-flex gap-2 small">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="asignacionRol" value="todos" [(ngModel)]="filtroAsignacion" (change)="filtrarRoles()">
+                  <label class="form-check-label">Todos</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="asignacionRol" value="asignados" [(ngModel)]="filtroAsignacion" (change)="filtrarRoles()">
+                  <label class="form-check-label">SI asignados</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="asignacionRol" value="no_asignados" [(ngModel)]="filtroAsignacion" (change)="filtrarRoles()">
+                  <label class="form-check-label">NO Asignados</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <table class="table table-bordered table-sm text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th width="10%">#</th>
+                <th>LISTA DE ROLES</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rolesPaginados; track r.codr) {
+                <tr>
+                  <td>
+                    <input type="checkbox" class="form-check-input"
+                           [checked]="estaAsignado(r)"
+                           (change)="toggleRol(r, $event)"
+                           [disabled]="!usuarioSeleccionado">
+                  </td>
+                  <td class="text-start">{{ r.nombre }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="2" class="text-muted">
+                    @if (!usuarioSeleccionado) { Seleccione un usuario para ver roles }
+                    @else { No hay roles }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <!-- Paginación Roles -->
+          @if (totalPaginasRol > 1) {
+            <nav class="d-flex justify-content-center mt-2">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="paginaRol === 1">
+                  <button class="page-link" (click)="cambiarPaginaRol(paginaRol - 1); $event.preventDefault()">«</button>
+                </li>
+                @for (n of paginasArrayRol; track n) {
+                  <li class="page-item" [class.active]="n === paginaRol">
+                    <button class="page-link" (click)="cambiarPaginaRol(n); $event.preventDefault()">{{ n }}</button>
+                  </li>
+                }
+                <li class="page-item" [class.disabled]="paginaRol === totalPaginasRol">
+                  <button class="page-link" (click)="cambiarPaginaRol(paginaRol + 1); $event.preventDefault()">»</button>
+                </li>
+              </ul>
+            </nav>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
