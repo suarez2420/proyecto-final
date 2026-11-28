@@ -1,0 +1,19 @@
+ion-accordion {
+  margin-bottom: 10px;
+}
+
+ion-accordion.accordion-expanding ion-item[slot="header"],
+ion-accordion.accordion-expanded ion-item[slot="header"] {
+  --background: var(--ion-color-primary-tint);
+  --color: white;
+}
+
+h2 {
+  margin-top: 5px;
+  margin-bottom: 2px;
+}
+
+p {
+  margin-top: 2px;
+  margin-bottom: 5px;
+}

@@ -1,0 +1,54 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Mis Préstamos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" color="light">
+
+  <div *ngIf="cargando" class="ion-text-center ion-padding" style="margin-top: 50px;">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Cargando tus préstamos...</p>
+  </div>
+
+  <div *ngIf="!cargando && prestamos?.length === 0" class="ion-text-center ion-padding" style="margin-top: 50px;">
+    <ion-icon name="book-outline" style="font-size: 64px; color: #ccc;"></ion-icon>
+    <h3>No tienes préstamos activos</h3>
+    <p>Cuando pidas un libro, aparecerá aquí.</p>
+  </div>
+
+  <ion-accordion-group *ngIf="!cargando && prestamos?.length > 0" expand="inset">
+    <ion-accordion *ngFor="let p of prestamos" [value]="p.codip">
+
+      <ion-item slot="header" color="light">
+        <ion-label>
+          <h2 style="font-weight: bold; color: #333;">Préstamo #{{ p.codip }}</h2>
+          <p>Fecha: {{ p.fecha }} | Tipo: {{ p.tipopres == 1 ? 'Domicilio' : 'Sala' }}</p>
+        </ion-label>
+      </ion-item>
+
+      <div class="ion-padding" slot="content">
+        <ion-list lines="full">
+          <ion-item *ngFor="let d of p.detalle">
+            <ion-icon name="book-outline" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>{{ d.tituloEjemplar }}</h3>
+              <p>Cód. Inventario: {{ d.codinv }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="d.estado == 1 ? 'warning' : 'success'">
+              {{ d.estado == 1 ? 'Prestado' : 'Devuelto' }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+      </div>
+
+    </ion-accordion>
+  </ion-accordion-group>
+
+</ion-content>
+

@@ -1,0 +1,7 @@
+{
+  "name": "Mibiblioteca",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
